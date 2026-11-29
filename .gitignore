@@ -1,0 +1,36 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environment
+.venv/
+env/
+venv/
+ENV/
+
+# Sensitive environment configuration
+.env
+*.env
+!*.env.example
+
+# Large local database files (exceeds GitHub 100MB limit)
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.json
+!data/.gitkeep
+
+# Session generation outputs
+outputs/
+downloaded_papers/
+*.zip
+
+# OS and Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuralResearch — Academic Desktop Workstation</title>
+    <!-- Modern Desktop Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX for math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="desktop-mode">
+    <div class="desktop-shell">
+        <!-- Top Application Menu & Header Bar -->
+        <header class="desktop-header">
+            <div class="header-left">
+                <button id="btn-toggle-sidebar" class="icon-btn" title="Toggle Sidebar (Ctrl+B)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="3" x2="9" y2="21"></line>
+                    </svg>
+                </button>
+                <div class="app-branding">
+                    <span class="app-logo">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                    </span>
+                    <span class="app-title">NeuralResearch</span>
+                    <span class="app-edition">STUDIO</span>
+                </div>
+            </div>
+
+            <div class="header-center">
+                <div class="session-crumb" id="header-topic-display">
+                    <span class="crumb-icon">📄</span>
+                    <span id="active-topic-name">Untitled Research Project</span>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div id="api-status-indicator" class="status-pill ready">
+                    <span class="dot"></span>
+                    <span id="api-status-text">Antigravity AI Ready</span>
+                </div>
+                <button id="btn-open-settings" class="btn btn-ghost btn-sm" title="Configure AI engine & preferences">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    Settings
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace Shell: Split Panels with Draggable Resizer -->
+        <div class="workspace-viewport" id="workspace-viewport">
+            <!-- Left Modular Control Panel (Resizable) -->
+            <aside class="sidebar-panel" id="sidebar-panel">
+                <div class="sidebar-scrollable">
+                    <!-- Module 1: Research Mission Card -->
+                    <div class="modular-card" id="module-mission">
+                        <div class="modular-header" onclick="toggleModule('module-mission')">
+                            <div class="modular-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                                </svg>
+                                <span>Research Mission</span>
+                            </div>
+                            <span class="chevron">▾</span>
+                        </div>
+                        <div class="modular-body">
+                            <form id="research-form">
+                                <div class="form-group">
+                                    <label for="topic">Research Topic or Hypothesis <span class="required">*</span></label>
+                                    <textarea id="topic" name="topic" rows="3" placeholder="e.g. Scalable inference-time reasoning architectures in multi-agent LLM systems" required></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="focus-area">Methodological Focus (Optional)</label>
+                                    <input type="text" id="focus-area" name="focus-area" placeholder="e.g. Algorithmic trade-offs and empirical latency bounds">
+                                </div>
+
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label for="target-venue">Target Venue</label>
+                                        <select id="target-venue" name="target-venue">
+                                            <option value="NeurIPS/IEEE" selected>IEEE Transactions / NeurIPS</option>
+                                            <option value="ACM Computing Surveys">ACM Computing Surveys</option>
+                                            <option value="Nature/Science">Nature / Science Format</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="max-papers">Bibliography Depth</label>
+                                        <select id="max-papers" name="max-papers">
+                                            <option value="8">8 Papers (Fast)</option>
+                                            <option value="12" selected>12 Papers (Standard)</option>
+                                            <option value="18">18 Papers (Deep)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="model-select">AI Backbone Engine</label>
+                                    <select id="model-select" name="model-select">
+                                        <option value="antigravity-native" selected>Antigravity Built-in (No Key Needed)</option>
+                                        <option value="gemini-3.8-flash-low">Antigravity / Gemini 3.8 Flash</option>
+                                        <option value="gemini-4-hydrogen-high">Antigravity / Gemini 4 Hydrogen</option>
+                                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (External Key)</option>
+                                    </select>
+                                </div>
+
+                                <button type="submit" id="btn-launch" class="btn btn-primary btn-block">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                    </svg>
+                                    Launch Deep Research
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Module 2: Autonomous Agent Pipeline Stepper -->
+                    <div class="modular-card" id="module-stepper">
+                        <div class="modular-header" onclick="toggleModule('module-stepper')">
+                            <div class="modular-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                </svg>
+                                <span>Agent Execution Pipeline</span>
+                            </div>
+                            <span id="session-badge" class="badge-pill">Idle</span>
+                        </div>
+                        <div class="modular-body">
+                            <div class="desktop-stepper" id="pipeline-stepper">
+                                <div class="step-row" id="step-1">
+                                    <div class="step-num">1</div>
+                                    <div class="step-meta">
+                                        <div class="step-name">Problem Deconstruction</div>
+                                        <div class="step-sub">RQ formulation & arXiv query expansion</div>
+                                    </div>
+                                </div>
+                                <div class="step-row" id="step-2">
+                                    <div class="step-num">2</div>
+                                    <div class="step-meta">
+                                        <div class="step-name">Literature Retrieval</div>
+                                        <div class="step-sub">Querying arXiv & CrossRef for real papers</div>
+                                    </div>
+                                </div>
+                                <div class="step-row" id="step-3">
+                                    <div class="step-num">3</div>
+                                    <div class="step-meta">
+                                        <div class="step-name">Deep Reading & Matrix</div>
+                                        <div class="step-sub">Synthesizing findings & isolating the gap</div>
+                                    </div>
+                                </div>
+                                <div class="step-row" id="step-4">
+                                    <div class="step-num">4</div>
+                                    <div class="step-meta">
+                                        <div class="step-name">Outline Architecture</div>
+                                        <div class="step-sub">IEEE/ACM structure & citation allocations</div>
+                                    </div>
+                                </div>
+                                <div class="step-row" id="step-5">
+                                    <div class="step-num">5</div>
+                                    <div class="step-meta">
+                                        <div class="step-name">Academic Drafting</div>
+                                        <div class="step-sub">Section-by-section LaTeX authoring</div>
+                                    </div>
+                                </div>
+                                <div class="step-row" id="step-6">
+                                    <div class="step-num">6</div>
+                                    <div class="step-meta">
+                                        <div class="step-name">Conference Peer Review</div>
+                                        <div class="step-sub">Quality audit & citation verification</div>
+                                    </div>
+                                </div>
+                                <div class="step-row" id="step-7">
+                                    <div class="step-num">7</div>
+                                    <div class="step-meta">
+                                        <div class="step-name">LaTeX & BibTeX Assembly</div>
+                                        <div class="step-sub">Packaging Overleaf & PDF bundle</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module 3: Live Agent Telemetry Console -->
+                    <div class="modular-card" id="module-telemetry">
+                        <div class="modular-header" onclick="toggleModule('module-telemetry')">
+                            <div class="modular-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="4 17 10 11 4 5"></polyline>
+                                    <line x1="12" y1="19" x2="20" y2="19"></line>
+                                </svg>
+                                <span>Live Telemetry Console</span>
+                            </div>
+                            <span class="chevron">▾</span>
+                        </div>
+                        <div class="modular-body">
+                            <div id="console-logs" class="desktop-console">
+                                Ready to commence autonomous deep research session.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Draggable Split Pane Resizer Handle -->
+            <div class="resizer-handle" id="resizer-handle" title="Drag horizontally to resize, double-click to reset">
+                <div class="resizer-knob"></div>
+            </div>
+
+            <!-- Right Main Workstation Canvas -->
+            <main class="workstation-canvas" id="workstation-canvas">
+                <!-- Desktop Tab & Toolbar Header -->
+                <div class="canvas-toolbar">
+                    <div class="toolbar-tabs">
+                        <button class="tab-item active" data-tab="preview-tab">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            <span>Published Paper</span>
+                        </button>
+                        <button class="tab-item" data-tab="latex-tab">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="16 18 22 12 16 6"></polyline>
+                                <polyline points="8 6 2 12 8 18"></polyline>
+                            </svg>
+                            <span>paper.tex</span>
+                        </button>
+                        <button class="tab-item" data-tab="bib-tab">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                            <span>references.bib</span>
+                        </button>
+                        <button class="tab-item" data-tab="matrix-tab">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="8" y1="6" x2="21" y2="6"></line>
+                                <line x1="8" y1="12" x2="21" y2="12"></line>
+                                <line x1="8" y1="18" x2="21" y2="18"></line>
+                            </svg>
+                            <span>Literature Matrix</span>
+                        </button>
+                        <button class="tab-item" data-tab="review-tab">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            <span>Peer Review</span>
+                        </button>
+                    </div>
+
+                    <!-- Toolbar Actions & Zoom -->
+                    <div class="toolbar-controls">
+                        <!-- Publication Layout Toggle -->
+                        <div class="segmented-control" title="Toggle Two-Column IEEE vs Single Column">
+                            <button id="btn-layout-two" class="seg-btn active">Two-Column</button>
+                            <button id="btn-layout-single" class="seg-btn">Single-Column</button>
+                        </div>
+
+                        <!-- Zoom Controls -->
+                        <div class="zoom-controls">
+                            <button id="btn-zoom-out" class="icon-btn-sm" title="Zoom Out">−</button>
+                            <span id="zoom-level" class="zoom-label">100%</span>
+                            <button id="btn-zoom-in" class="icon-btn-sm" title="Zoom In">+</button>
+                            <button id="btn-zoom-fit" class="icon-btn-sm" title="Fit to Window">⛶</button>
+                        </div>
+
+                        <!-- Export Buttons -->
+                        <button id="btn-download-zip" class="btn btn-secondary btn-sm" disabled title="Download Overleaf ZIP">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Export ZIP
+                        </button>
+                        <button id="btn-print" class="btn btn-secondary btn-sm" onclick="window.print()" title="Print Camera-Ready PDF">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                <rect x="6" y="14" width="12" height="8"></rect>
+                            </svg>
+                            Print PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Document Viewport -->
+                <div class="document-viewport" id="document-viewport">
+                    <!-- Tab 1: Rendered Academic Paper (IEEE Two-Column) -->
+                    <div id="preview-tab" class="tab-pane active">
+                        <div class="paper-scaling-wrapper" id="paper-scaling-wrapper">
+                            <article class="academic-paper" id="paper-view">
+                                <div class="placeholder-state">
+                                    <div class="placeholder-icon">
+                                        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                                            <polyline points="10 9 9 9 8 9"></polyline>
+                                        </svg>
+                                    </div>
+                                    <h3>Autonomous Academic Workstation Ready</h3>
+                                    <p>Enter your research topic on the left and click <strong>Launch Deep Research</strong> to retrieve live arXiv papers, synthesize a literature matrix, and typeset an authentic IEEE-grade two-column manuscript.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Raw LaTeX Source (.tex) -->
+                    <div id="latex-tab" class="tab-pane">
+                        <div class="code-view-wrapper">
+                            <div class="code-header">
+                                <span>paper.tex (IEEEtran Camera-Ready Document)</span>
+                                <button class="btn btn-ghost btn-sm" id="btn-copy-latex">Copy LaTeX</button>
+                            </div>
+                            <pre><code id="latex-code" class="code-block">% LaTeX source will generate here...</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: BibTeX Source (.bib) -->
+                    <div id="bib-tab" class="tab-pane">
+                        <div class="code-view-wrapper">
+                            <div class="code-header">
+                                <span>references.bib (Authentic Citations)</span>
+                                <button class="btn btn-ghost btn-sm" id="btn-copy-bib">Copy BibTeX</button>
+                            </div>
+                            <pre><code id="bib-code" class="code-block">% Verified BibTeX entries will generate here...</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Literature Matrix -->
+                    <div id="matrix-tab" class="tab-pane">
+                        <div class="matrix-wrapper" id="matrix-view">
+                            <div class="placeholder-state">
+                                <h3>Literature Matrix will populate once papers are retrieved from arXiv.</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 5: Peer Review Audit -->
+                    <div id="review-tab" class="tab-pane">
+                        <div class="review-wrapper" id="review-view">
+                            <div class="placeholder-state">
+                                <h3>Conference Peer Review Scorecard will generate upon manuscript completion.</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Bottom Desktop Status Bar -->
+        <footer class="desktop-statusbar">
+            <div class="statusbar-left">
+                <span class="status-item"><span class="dot-green"></span> Antigravity AI Active</span>
+                <span class="status-divider">|</span>
+                <span class="status-item" id="sb-status">Status: Ready</span>
+                <span class="status-divider">|</span>
+                <span class="status-item" id="sb-citations">Citations: 0</span>
+            </div>
+            <div class="statusbar-right">
+                <span class="status-item">IEEE Transactions 2-Column</span>
+                <span class="status-divider">|</span>
+                <span class="status-item">UTF-8</span>
+                <span class="status-divider">|</span>
+                <span class="status-item">Overleaf Bundle Ready</span>
+            </div>
+        </footer>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal-overlay hidden">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h2>AI Engine Configuration</h2>
+                    <button id="btn-close-modal" class="btn-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-desc">Antigravity built-in AI is active by default with zero API key required. You may optionally supply an external Gemini API key below.</p>
+                    
+                    <div class="form-group">
+                        <label for="modal-api-key">Gemini API Key (Optional)</label>
+                        <input type="password" id="modal-api-key" placeholder="Optional: AIzaSy...">
+                        <small class="helper-text">
+                            Antigravity is already authenticated. An API key is only needed if you wish to override Antigravity with a custom Google AI Studio key.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-model">Engine Selection</label>
+                        <select id="modal-model">
+                            <option value="antigravity-native">Antigravity Built-in (No API Key Required)</option>
+                            <option value="gemini-3.8-flash-low">Antigravity / Gemini 3.8 Flash</option>
+                            <option value="gemini-4-hydrogen-high">Antigravity / Gemini 4 Hydrogen</option>
+                            <option value="gemini-2.5-pro">Gemini 2.5 Pro (External Key)</option>
+                        </select>
+                    </div>
+
+                    <div id="settings-feedback" class="feedback-msg"></div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-save-settings" class="btn btn-primary">Save Configuration</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
