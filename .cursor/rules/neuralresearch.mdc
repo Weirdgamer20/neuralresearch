@@ -1,0 +1,13 @@
+---
+description: NeuralResearch coding standards, security rules, and multi-agent conventions
+globs: ["**/*.py", "**/*.js", "**/*.html", "**/*.css"]
+alwaysApply: true
+---
+
+# NeuralResearch Cursor Rules
+
+- Follow modular separation: `backend/agents/` for reasoning stages, `backend/services/` for external I/O and compilation, `frontend/` for UI.
+- Never hardcode machine-specific paths (`D:\`, `C:\Users\`) or API keys.
+- Use `backend/services/ai_client.py` for all LLM calls so Anthropic, OpenAI/Codex, xAI Grok, Gemini, and offline synthesis remain interchangeable.
+- Validate all user-supplied IDs and paths in `backend/app.py` before filesystem access.
+- Verify changes with `python -m unittest discover tests`.

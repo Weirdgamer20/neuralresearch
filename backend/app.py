@@ -5,6 +5,7 @@ LaTeX document preview, BibTeX export, and session persistence.
 """
 
 import os
+import re
 import json
 import asyncio
 from pathlib import Path
@@ -23,29 +24,42 @@ from backend.services.scholar_service import ScholarService
 from backend.services.latex_compiler import LatexEngine
 from backend.agents.orchestrator import ResearchOrchestrator
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+OUTPUT_DIR = Path(os.getenv("NEURALRESEARCH_OUTPUT_DIR", str(BASE_DIR / "outputs"))).resolve()
+FRONTEND_DIR = (BASE_DIR / "frontend").resolve()
+SESSION_ID_PATTERN = re.compile(r"^res_[a-f0-9]{10}$")
+
 app = FastAPI(
-    title="Autonomous Academic Deep Researcher",
-    description="Multi-agent deep research and human-grade academic paper generator",
-    version="1.0.0"
+    title="NeuralResearch Autonomous Academic Deep Researcher",
+    description="Multi-agent deep research and IEEE/NeurIPS academic paper generator with MCP & OpenAPI support",
+    version="1.1.0"
 )
 
-# CORS middleware
+# Production-safe CORS middleware
+raw_origins = os.getenv("ALLOWED_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000")
+allowed_origins = [o.strip() for o in raw_origins.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 # Global services
 ai_client = AIClient()
 scholar_service = ScholarService()
-latex_engine = LatexEngine(output_dir="outputs")
+latex_engine = LatexEngine(output_dir=str(OUTPUT_DIR))
 orchestrator = ResearchOrchestrator(ai_client, scholar_service, latex_engine)
 
 active_queues: Dict[str, asyncio.Queue] = {}
 session_results: Dict[str, Any] = {}
+
+
+def _validate_session_id(session_id: str) -> str:
+    if not SESSION_ID_PATTERN.match(session_id):
+        raise HTTPException(status_code=400, detail="Invalid session identifier format.")
+    return session_id
 
 
 class ResearchRequest(BaseModel):
@@ -60,6 +74,12 @@ class ResearchRequest(BaseModel):
 class SettingsRequest(BaseModel):
     gemini_api_key: Optional[str] = ""
     model: Optional[str] = "antigravity-native"
+
+
+@app.get("/health")
+async def health_check():
+    """Production healthcheck endpoint."""
+    return {"status": "healthy", "version": "1.1.0"}
 
 
 @app.get("/api/status")
@@ -118,7 +138,8 @@ async def start_research(req: ResearchRequest, background_tasks: BackgroundTasks
 
             await queue.put({"type": "end"})
         except Exception as e:
-            await queue.put({"type": "error", "message": str(e)})
+            print(f"[ResearchPipeline] Session {session_id} failed: {type(e).__name__}: {e}")
+            await queue.put({"type": "error", "message": "Research pipeline encountered an internal error. Check server logs for details."})
             await queue.put({"type": "end"})
 
     asyncio.create_task(run_pipeline())
@@ -160,8 +181,9 @@ async def stream_research(session_id: str):
 @app.get("/api/research/download/{session_id}/{file_type}")
 async def download_file(session_id: str, file_type: str):
     """Download paper.tex, references.bib, or zip bundle."""
-    base_dir = Path("outputs") / session_id
-    if not base_dir.exists():
+    _validate_session_id(session_id)
+    base_dir = (OUTPUT_DIR / session_id).resolve()
+    if not base_dir.is_relative_to(OUTPUT_DIR) or not base_dir.exists():
         raise HTTPException(status_code=404, detail="Session folder not found.")
 
     if file_type == "tex":
@@ -188,12 +210,11 @@ async def download_file(session_id: str, file_type: str):
 @app.get("/api/history")
 async def get_history():
     """Lists saved research sessions from outputs directory."""
-    outputs_dir = Path("outputs")
-    if not outputs_dir.exists():
+    if not OUTPUT_DIR.exists():
         return []
 
     sessions = []
-    for s_dir in outputs_dir.iterdir():
+    for s_dir in OUTPUT_DIR.iterdir():
         if s_dir.is_dir() and s_dir.name.startswith("res_"):
             meta_path = s_dir / "metadata.json"
             if meta_path.exists():
@@ -207,14 +228,13 @@ async def get_history():
 
 
 # Mount frontend static assets
-frontend_dir = Path("frontend")
-frontend_dir.mkdir(exist_ok=True)
-app.mount("/static", StaticFiles(directory="frontend"), name="static")
+FRONTEND_DIR.mkdir(exist_ok=True)
+app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_index():
-    index_file = Path("frontend") / "index.html"
+    index_file = FRONTEND_DIR / "index.html"
     if index_file.exists():
         with open(index_file, "r", encoding="utf-8") as f:
             return f.read()

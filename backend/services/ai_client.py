@@ -1,16 +1,17 @@
 """
 Unified AI Client supporting:
-1. Google Gemini API (via google-genai when GEMINI_API_KEY is optionally supplied)
-2. High-Rigor Academic Synthesis Engine (Zero hallucination, full IEEE/NeurIPS proofs, detailed derivations, ablations, and system tables)
+1. Google Gemini API (GEMINI_API_KEY)
+2. OpenAI / ChatGPT / Codex / xAI Grok / Ollama / OpenRouter (OPENAI_API_KEY, XAI_API_KEY, OPENAI_BASE_URL)
+3. Anthropic Claude API (ANTHROPIC_API_KEY)
+4. High-Rigor Academic Synthesis Engine (Zero-key deterministic fallback)
 """
 
 import os
 import json
 import re
-import asyncio
-import subprocess
 import shutil
-from typing import AsyncGenerator, Optional, Dict, Any, List
+import httpx
+from typing import Optional, Dict, Any
 
 try:
     from google import genai
@@ -21,18 +22,30 @@ except ImportError:
 
 
 class AIClient:
-    def __init__(self, api_key: Optional[str] = None, default_model: str = "antigravity-native"):
+    def __init__(self, api_key: Optional[str] = None, default_model: Optional[str] = None):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY", "")
-        self.default_model = default_model
+        self.openai_api_key = os.getenv("OPENAI_API_KEY", "")
+        self.openai_base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        self.anthropic_api_key = os.getenv("ANTHROPIC_API_KEY", "")
+        self.xai_api_key = os.getenv("XAI_API_KEY", "")
+        self.default_model = default_model or os.getenv("DEFAULT_MODEL", "antigravity-native")
         default_agy = os.path.join(os.path.expanduser("~"), "AppData", "Local", "agy", "bin", "agy.exe")
         self.agy_path = shutil.which("agy") or shutil.which("antigravity") or (default_agy if os.path.exists(default_agy) else "")
-        self._has_agy = os.path.exists(self.agy_path) if self.agy_path else False
+        self._has_agy = bool(self.agy_path and os.path.exists(self.agy_path))
         self._client: Optional[Any] = None
         self._init_client()
 
-    def set_api_key(self, api_key: str):
-        self.api_key = api_key
-        self._init_client()
+    def set_api_key(self, api_key: str, provider: str = "gemini"):
+        key = api_key.strip()
+        if provider == "openai":
+            self.openai_api_key = key
+        elif provider == "anthropic":
+            self.anthropic_api_key = key
+        elif provider == "xai":
+            self.xai_api_key = key
+        else:
+            self.api_key = key
+            self._init_client()
 
     def _init_client(self):
         if self.api_key and GENAI_AVAILABLE:
@@ -47,11 +60,76 @@ class AIClient:
         return True
 
     def engine_mode(self) -> str:
+        if self.anthropic_api_key and ("claude" in self.default_model.lower() or not self.api_key):
+            return f"Anthropic Claude ({self.default_model})"
+        if self.openai_api_key and ("gpt" in self.default_model.lower() or "o3" in self.default_model.lower() or "codex" in self.default_model.lower() or not self.api_key):
+            return f"OpenAI Compatible ({self.default_model})"
+        if self.xai_api_key and ("grok" in self.default_model.lower() or not self.api_key):
+            return f"xAI Grok ({self.default_model})"
         if self.api_key and self._client:
             return f"Gemini API ({self.default_model})"
         if self._has_agy:
             return "Antigravity Built-in Engine (Active)"
         return "High-Rigor Academic Engine (Active)"
+
+    async def _generate_openai_compatible(
+        self,
+        prompt: str,
+        system_instruction: Optional[str],
+        model: str,
+        temperature: float,
+        api_key: str,
+        base_url: str,
+    ) -> Optional[str]:
+        messages = []
+        if system_instruction:
+            messages.append({"role": "system", "content": system_instruction})
+        messages.append({"role": "user", "content": prompt})
+        async with httpx.AsyncClient(timeout=45.0) as client:
+            resp = await client.post(
+                f"{base_url}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json={"model": model, "messages": messages, "temperature": temperature},
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                choices = data.get("choices", [])
+                if choices:
+                    return choices[0].get("message", {}).get("content")
+        return None
+
+    async def _generate_anthropic(
+        self,
+        prompt: str,
+        system_instruction: Optional[str],
+        model: str,
+        temperature: float,
+    ) -> Optional[str]:
+        payload: Dict[str, Any] = {
+            "model": model,
+            "max_tokens": 4096,
+            "temperature": temperature,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+        if system_instruction:
+            payload["system"] = system_instruction
+        async with httpx.AsyncClient(timeout=45.0) as client:
+            resp = await client.post(
+                "https://api.anthropic.com/v1/messages",
+                headers={
+                    "x-api-key": self.anthropic_api_key,
+                    "anthropic-version": "2023-06-01",
+                    "content-type": "application/json",
+                },
+                json=payload,
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                blocks = data.get("content", [])
+                texts = [b.get("text", "") for b in blocks if b.get("type") == "text"]
+                if texts:
+                    return "\n".join(texts)
+        return None
 
     async def generate(
         self,
@@ -60,11 +138,47 @@ class AIClient:
         model: Optional[str] = None,
         temperature: float = 0.3
     ) -> str:
-        """Generates completion using Gemini API if configured, falling back to High-Rigor Academic Engine."""
-        # 1. Try Gemini API if API key is provided
+        """Generates completion across Gemini, Anthropic Claude, OpenAI/Codex, xAI Grok, or built-in engine."""
+        active_model = model or self.default_model
+
+        # 1. Anthropic Claude
+        if self.anthropic_api_key and ("claude" in active_model.lower() or not (self.api_key or self.openai_api_key)):
+            try:
+                target = active_model if "claude" in active_model.lower() else "claude-3-7-sonnet-latest"
+                text = await self._generate_anthropic(prompt, system_instruction, target, temperature)
+                if text:
+                    return text
+            except Exception as e:
+                print(f"[AIClient] Anthropic API notice: {type(e).__name__}. Trying next backend.")
+
+        # 2. xAI Grok
+        if self.xai_api_key and ("grok" in active_model.lower() or not (self.api_key or self.openai_api_key)):
+            try:
+                target = active_model if "grok" in active_model.lower() else "grok-3"
+                text = await self._generate_openai_compatible(
+                    prompt, system_instruction, target, temperature, self.xai_api_key, "https://api.x.ai/v1"
+                )
+                if text:
+                    return text
+            except Exception as e:
+                print(f"[AIClient] xAI Grok notice: {type(e).__name__}. Trying next backend.")
+
+        # 3. OpenAI / ChatGPT / Codex / Custom OpenAI-Compatible Endpoint
+        if self.openai_api_key and ("gpt" in active_model.lower() or "o3" in active_model.lower() or "codex" in active_model.lower() or not self.api_key):
+            try:
+                target = active_model if any(k in active_model.lower() for k in ("gpt", "o1", "o3", "codex")) else "gpt-4o"
+                text = await self._generate_openai_compatible(
+                    prompt, system_instruction, target, temperature, self.openai_api_key, self.openai_base_url
+                )
+                if text:
+                    return text
+            except Exception as e:
+                print(f"[AIClient] OpenAI-compatible notice: {type(e).__name__}. Trying next backend.")
+
+        # 4. Google Gemini API
         if self._client and self.api_key:
             try:
-                target_model = model or "gemini-2.5-flash"
+                target_model = active_model if "gemini" in active_model.lower() else "gemini-2.5-flash"
                 config = types.GenerateContentConfig(
                     temperature=temperature,
                     system_instruction=system_instruction
@@ -77,9 +191,9 @@ class AIClient:
                 if response and response.text:
                     return response.text
             except Exception as e:
-                print(f"[AIClient] Gemini API notice: {e}. Utilizing internal high-rigor engine.")
+                print(f"[AIClient] Gemini API notice: {type(e).__name__}. Utilizing internal high-rigor engine.")
 
-        # 2. Intelligent High-Rigor Academic Synthesis Engine
+        # 5. Intelligent High-Rigor Academic Synthesis Engine
         return self._synthesize_fallback(prompt, system_instruction)
 
     def _extract_topic(self, prompt: str) -> str:

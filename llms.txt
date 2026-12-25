@@ -1,0 +1,13 @@
+# NeuralResearch
+
+> Autonomous multi-agent academic deep research workstation and IEEE/NeurIPS LaTeX paper generator, interoperable via REST/SSE, OpenAPI, CLI, and Model Context Protocol (MCP).
+
+## Interfaces
+- [REST & OpenAPI Spec](/openapi.json): FastAPI endpoints for starting research sessions, streaming SSE progress, and downloading LaTeX/BibTeX bundles.
+- [MCP Server](mcp_server.py): Stdio JSON-RPC 2.0 server exposing `search_literature` and `generate_research_paper` tools (`.mcp.json`).
+- [Agent Manifest](AGENTS.md): Universal instructions for Codex, Antigravity, Claude Code, Cursor, and autonomous agents.
+
+## Key Modules
+- `backend/services/ai_client.py`: Multi-provider LLM adapter (Anthropic Claude, OpenAI/ChatGPT/Codex, xAI Grok, Google Gemini, OpenAI-compatible endpoints, and deterministic fallback).
+- `backend/services/scholar_service.py`: Multi-source literature retrieval (local FTS5 arXiv index, live arXiv, CrossRef, Semantic Scholar).
+- `backend/services/latex_compiler.py`: Camera-ready IEEEtran and NeurIPS LaTeX + BibTeX bundler.
