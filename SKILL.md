@@ -1,5 +1,5 @@
 ---
-name: neuralresearch
+name: Autonomous Academic Validation and Research Agent
 description: Multi-agent autonomous academic deep research and IEEE/NeurIPS LaTeX paper generator with verified arXiv, CrossRef, and Semantic Scholar citations, MCP server, and OpenAPI support.
 version: 1.1.0
 author: Ashish Lal
