@@ -1,4 +1,7 @@
-# NeuralResearch: Autonomous Academic Deep Researcher & Paper Generator
+<div align="center">
+  <img src="frontend/logo.jpg" alt="NeuralResearch Logo" width="120" style="border-radius: 18px;" />
+  <h1>NeuralResearch: Autonomous Academic Deep Researcher & Paper Generator</h1>
+</div>
 
 NeuralResearch is a production-grade autonomous research system designed to emulate how senior human scientists conduct comprehensive academic research and draft publication-ready manuscripts (NeurIPS, ICML, IEEE Transactions, ACM Computing Surveys, Nature/Science).
 
